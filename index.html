@@ -1,377 +1,280 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="robots" content="noindex,nofollow">
-  <title>がくしゅう用 とけい</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-    body {
-      font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', sans-serif;
-      background-color: #f0f8ff;
-      color: #333;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-      padding: 10px;
-    }
-    h1 {
-      margin: 0 0 10px 0;
-      font-size: clamp(20px, 4.5vw, 28px);
-      color: #0056b3;
-    }
-
-    /* 時計本体 */
-    #clock-container {
-      position: relative;
-      width: min(82vw, 350px);
-      height: min(82vw, 350px);
-      background: #ffffff;
-      border: 8px solid #ff9f43;
-      border-radius: 50%;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-      cursor: pointer;
-    }
-
-    /* 時間の数字 (1〜12) */
-    .hour-number {
-      position: absolute;
-      width: 36px;
-      height: 36px;
-      text-align: center;
-      line-height: 36px;
-      font-size: clamp(18px, 4.5vw, 24px);
-      font-weight: bold;
-      color: #2c3e50;
-      transform: translate(-50%, -50%);
-    }
-
-    /* 分の数字 (0, 5, 10...55) */
-    .minute-number {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      text-align: center;
-      line-height: 24px;
-      font-size: clamp(11px, 2.8vw, 14px);
-      font-weight: bold;
-      color: #2e86de;
-      transform: translate(-50%, -50%);
-    }
-
-    /* 1分刻みの目盛り線 */
-    .tick-mark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 2px;
-      height: 6px;
-      background-color: #a4b0be;
-      transform-origin: center bottom;
-    }
-
-    /* 5分ごとの太い目盛り線 */
-    .tick-mark.major {
-      width: 3px;
-      height: 10px;
-      background-color: #2e86de;
-    }
-
-    /* 中心点 */
-    .center-dot {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 16px;
-      height: 16px;
-      background: #333;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 10;
-    }
-
-    /* 針の共通スタイル */
-    .hand {
-      position: absolute;
-      bottom: 50%;
-      left: 50%;
-      transform-origin: bottom center;
-      border-radius: 10px;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    /* 短針（時針・赤） */
-    .hour-hand {
-      width: 10px;
-      height: 24%;
-      background-color: #ff5252;
-      transform: translateX(-50%) rotate(0deg);
-    }
-
-    /* 長針（分針・青） */
-    .minute-hand {
-      width: 6px;
-      height: 37%;
-      background-color: #2e86de;
-      transform: translateX(-50%) rotate(0deg);
-    }
-
-    /* デジタル時計表示 */
-    .digital-display {
-      margin-top: 12px;
-      font-size: 24px;
-      font-weight: bold;
-      background: #fff;
-      padding: 6px 20px;
-      border-radius: 30px;
-      border: 3px solid #0056b3;
-      min-width: 170px;
-      text-align: center;
-      color: #0056b3;
-    }
-
-    /* 操作ボタンエリア */
-    .controls {
-      margin-top: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-      max-width: 350px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .btn {
-      flex: 1;
-      padding: 10px;
-      font-size: 15px;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.1);
-      transition: transform 0.1s;
-      touch-action: manipulation;
-    }
-
-    .btn:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-
-    .btn-realtime { background-color: #10ac84; color: white; }
-    .btn-toggle { background-color: #54a0ff; color: white; }
-    .btn-step { background-color: #ff9f43; color: white; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>とけいのべんきょう</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e8;color:#223;font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN",Meiryo,sans-serif;text-align:center}
+main{max-width:600px;margin:auto;padding:14px}
+h1{font-size:1.5rem;color:#a34f00}
+h2{font-size:1.1rem}
+button{font:inherit;cursor:pointer;border:2px solid #d9822b;background:#fff;color:#7a3c00;border-radius:14px;padding:12px 8px;font-size:1.05rem;font-weight:bold}
+button:disabled{cursor:default}
+.on{background:#d9822b;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ok{background:#ffe0e0;border-color:#d33}
+.ng{background:#ddd;border-color:#777}
+.clock{width:100%;max-width:330px;display:block;margin:auto;user-select:none}
+.drag{touch-action:none;cursor:grab}
+.opt .clock{max-width:140px}
+.q{font-size:1.25rem;font-weight:bold;margin:10px}
+.big{font-size:2.4rem;font-weight:bold;margin:6px}
+#msg{font-weight:bold;font-size:1.2rem;min-height:1.8em;margin:8px}
+.scene{font-size:3.5rem}
+input[type=range]{width:100%}
+label{margin:0 8px;white-space:nowrap}
+body.teacher main{max-width:900px}
+body.teacher .clock{max-width:min(100%,62vh)}
+#pages{background:#fff}
+.page{padding:4mm;border:1px dashed #bbb;margin-bottom:10px;text-align:left}
+.page h3{margin:0 0 2mm;font-size:13pt}
+.name{text-align:right;font-size:11pt;margin-bottom:3mm}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,58mm);gap:2mm}
+.item{border:1px solid #999;border-radius:3mm;padding:1.5mm;text-align:center;font-size:11pt;overflow:hidden}
+.item .clock{width:40mm;max-width:100%;display:inline-block;margin:0;vertical-align:middle}
+.item.span .clock{width:36mm}
+.no{float:left;font-weight:bold}
+.ans{color:#d00;font-weight:bold}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ main{max-width:none;padding:0}
+ .noprint{display:none}
+ .page{width:190mm;height:272mm;border:0;margin:0;padding:0;overflow:hidden;break-after:page}
+ .page:last-child{break-after:auto}
+}
+</style>
 </head>
 <body>
+<main id="app"></main>
+<script>
+const app=document.getElementById("app");
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+let level=1,color=true,minNums=true;
+const STEP=()=>[30,5,1][level];
+// 時こくは「分」で持つ（60=1:00 〜 779=12:59）
+const hour=t=>Math.floor(t/60)%12||12;
+const jp=t=>{const m=t%60;return `${hour(t)}時${m?m+"分":""}`};
+const dg=t=>`${hour(t)}:${String(t%60).padStart(2,"0")}`;
+const dur=d=>(d>=60?Math.floor(d/60)+"時間":"")+(d%60?d%60+"分":"");
+const rtime=()=>rnd(60/STEP(),(780-STEP())/STEP())*STEP();
 
-  <h1>とけいの がくしゅう</h1>
+function clock(t,o={}){
+  const nums=o.min??minNums, col=o.color??color;
+  const p=(deg,r)=>[120+Math.sin(deg*Math.PI/180)*r,120-Math.cos(deg*Math.PI/180)*r];
+  let s=`<circle cx="120" cy="120" r="${nums?96:112}" fill="#fff" stroke="#333" stroke-width="4"/>`;
+  const R=nums?94:110;
+  for(let i=0;i<60;i++){const a=p(i*6,R),b=p(i*6,R-(i%5?4:9));s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#333" stroke-width="${i%5?1:2.5}"/>`}
+  for(let h=1;h<=12;h++){const a=p(h*30,R-22);s+=`<text x="${a[0]}" y="${a[1]+6}" text-anchor="middle" font-size="18" font-weight="bold" fill="${col?"#c62828":"#111"}">${h}</text>`}
+  if(nums)for(let m=0;m<60;m+=5){const a=p(m*6,108);s+=`<text x="${a[0]}" y="${a[1]+4}" text-anchor="middle" font-size="11" fill="${col?"#1565c0":"#555"}">${m}</text>`}
+  const hand=(deg,len,w,c)=>{const a=p(deg,len);return `<line x1="120" y1="120" x2="${a[0]}" y2="${a[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  s+=hand(t/2,R-44,8,col?"#c62828":"#111")+hand(t%60*6,R-8,4.5,col?"#1565c0":"#111")+`<circle cx="120" cy="120" r="6" fill="#333"/>`;
+  return `<svg class="clock ${o.drag?"drag":""}" viewBox="0 0 240 240" role="img" aria-label="とけい">${s}</svg>`;
+}
+// 針を指で動かせるようにする
+function draggable(box,get,set){
+  let hand=null;
+  const info=e=>{const r=box.querySelector("svg").getBoundingClientRect(),x=(e.clientX-r.left)/r.width*240-120,y=(e.clientY-r.top)/r.height*240-120;
+    return {deg:(Math.atan2(x,-y)*180/Math.PI+360)%360,r:Math.hypot(x,y)}};
+  const move=e=>{const {deg}=info(e),t=get();let v;
+    if(hand==="m"){const s=STEP()===30?30:STEP(),m=Math.round(deg/6/s)*s%60,d=((m-t%60+90)%60)-30;v=t+d}
+    else{const m=t%60,h=(Math.round(deg/30-m/60)+12)%12;v=h*60+m}
+    set(((v%720)+720)%720)};
+  box.onpointerdown=e=>{const i=info(e),t=get(),diff=a=>Math.abs(((i.deg-a+540)%360)-180);
+    hand=i.r>65||diff(t%60*6)<diff(t/2%360)?"m":"h";box.setPointerCapture(e.pointerId);move(e)};
+  box.onpointermove=e=>{if(hand)move(e)};
+  box.onpointerup=box.onpointercancel=()=>hand=null;
+}
 
-  <div id="clock-container">
-    <div id="dial-layer"></div>
-    <div id="hour-hand" class="hand hour-hand"></div>
-    <div id="minute-hand" class="hand minute-hand"></div>
-    <div class="center-dot"></div>
-  </div>
+function menu(){
+  document.body.className="";
+  app.innerHTML=`<h1>🕒 とけいのべんきょう</h1>
+  <h2>むずかしさ</h2><div class="three">${["何時・何時半","5分ごと","1分ごと"].map((n,i)=>`<button class="${i===level?"on":""}" onclick="level=${i};menu()">${n}</button>`).join("")}</div>
+  <p><label><input type="checkbox" ${color?"checked":""} onchange="color=this.checked"> 針に色をつける</label><label><input type="checkbox" ${minNums?"checked":""} onchange="minNums=this.checked"> 分の数字を出す</label></p>
+  <div class="two">
+  <button onclick="start('read')">🕒 今何時？</button><button onclick="start('set')">👆 針を合わせよう</button>
+  <button onclick="start('calc')">⏳ 時間の計算</button><button onclick="start('digital')">🔢 デジタル時計</button>
+  <button onclick="life()">🌞 一日の生活</button><button onclick="start('attack')">⏱️ タイムアタック</button>
+  <button onclick="teacher()">👩‍🏫 先生モード</button><button onclick="printMenu()">🖨️ プリント</button></div>`;
+  scrollTo(0,0);
+}
 
-  <div id="digital-text" class="digital-display">12じ 00ふん</div>
-
-  <div class="controls">
-    <div class="btn-group">
-      <button class="btn btn-realtime" onclick="setRealTime()">いまの じかん</button>
-      <button class="btn btn-toggle" onclick="toggleDigital()">こたえを かくす</button>
-    </div>
-    <div class="btn-group">
-      <button class="btn btn-step" onclick="addMinutes(-15)">- 15ふん</button>
-      <button class="btn btn-step" onclick="addMinutes(15)">+ 15ふん</button>
-    </div>
-  </div>
-
-  <script>
-    let totalMinutes = 720;
-    let isRealTimeMode = false;
-    let realTimeInterval = null;
-    let showDigital = true;
-
-    const clockContainer = document.getElementById('clock-container');
-    const hourHand = document.getElementById('hour-hand');
-    const minuteHand = document.getElementById('minute-hand');
-    const digitalText = document.getElementById('digital-text');
-
-    // 文字盤（目盛り・時間の数字・分の数字）を配置
-    function createDial() {
-      const layer = document.getElementById('dial-layer');
-      layer.innerHTML = '';
-      
-      const width = clockContainer.clientWidth;
-      const centerX = width / 2;
-      const centerY = width / 2;
-
-      // 1. 60個の分刻み目盛りを生成
-      for (let i = 0; i < 60; i++) {
-        const tick = document.createElement('div');
-        const isMajor = (i % 5 === 0);
-        tick.className = `tick-mark ${isMajor ? 'major' : ''}`;
-        
-        const angle = i * 6; // 1刻み = 6度
-        const radius = width * 0.46; // 外枠近くに配置
-
-        // 角度と位置の設定
-        tick.style.transform = `translate(-50%, -100%) rotate(${angle}deg) translateY(-${radius - 10}px)`;
-        layer.appendChild(tick);
-      }
-
-      // 2. 時間の数字 (1〜12)
-      const hourRadius = width * 0.32;
-      for (let i = 1; i <= 12; i++) {
-        const num = document.createElement('div');
-        num.className = 'hour-number';
-        num.textContent = i;
-        
-        const angle = (i * 30 - 90) * (Math.PI / 180);
-        const x = centerX + hourRadius * Math.cos(angle);
-        const y = centerY + hourRadius * Math.sin(angle);
-
-        num.style.left = `${x}px`;
-        num.style.top = `${y}px`;
-        layer.appendChild(num);
-      }
-
-      // 3. 分の数字 (0, 5, 10, 15...55)
-      const minuteRadius = width * 0.41;
-      for (let i = 0; i < 60; i += 5) {
-        const num = document.createElement('div');
-        num.className = 'minute-number';
-        num.textContent = i;
-        
-        const angle = (i * 6 - 90) * (Math.PI / 180);
-        const x = centerX + minuteRadius * Math.cos(angle);
-        const y = centerY + minuteRadius * Math.sin(angle);
-
-        num.style.left = `${x}px`;
-        num.style.top = `${y}px`;
-        layer.appendChild(num);
-      }
+/* ---------- クイズ ---------- */
+let mode,n,score,answered,began,penalty;
+function start(m){mode=m;n=0;score=0;penalty=0;began=Date.now();ask()}
+function others(t,gen){ // まちがいの選択肢
+  const set=new Set([dg(t)]),out=[t];
+  const cand=shuffle([t+60,t-60,t+STEP(),t-STEP(),(t%60/5|0)*60+hour(t)*5%60,t+30,t+120,t-120]);
+  for(const c of cand){const v=((c%720)+720)%720;if(out.length<4&&!set.has(dg(v))){set.add(dg(v));out.push(v)}}
+  return shuffle(out);
+}
+function calcQ(){
+  const s=STEP();
+  if(Math.random()<.5){ // 何分後・何時間後
+    const d=Math.random()<.35?rnd(1,3)*60:(level===0?30:rnd(1,level===1?11:55)*s);
+    const a=rnd(60/s,(779-d)/s|0)*s;
+    return {type:"after",a,b:a+d,d};
+  }
+  const d=level===0?pick([30,60]):rnd(1,level===1?11:59)*s;
+  const a=rnd(60/s,(779-d)/s|0)*s;
+  return {type:"span",a,b:a+d,d};
+}
+function ask(){
+  answered=false;
+  let html="",opts=[],ans;
+  const t=rtime();
+  if(mode==="read"||mode==="attack"){
+    opts=others(t).map(v=>({v:dg(v),h:jp(v)}));ans=dg(t);
+    html=clock(t)+`<p class="q">今何時？</p>`;
+  }else if(mode==="digital"){
+    ans=dg(t);
+    if(Math.random()<.5){opts=others(t).map(v=>({v:dg(v),h:dg(v)}));html=clock(t)+`<p class="q">同じ時こくのデジタル時計は？</p>`}
+    else{opts=others(t).map(v=>({v:dg(v),h:clock(v,{min:false})}));html=`<p class="big">${dg(t)}</p><p class="q">同じ時こくの時計は？</p>`}
+  }else if(mode==="calc"){
+    const c=calcQ();
+    if(c.type==="after"){ans=dg(c.b);opts=others(c.b).map(v=>({v:dg(v),h:jp(v)}));
+      html=clock(c.a)+`<p class="q">${jp(c.a)}の<b>${dur(c.d)}後</b>は何時？</p>`}
+    else{ans=c.d;const whole=c.d%60===0;const set=new Set([c.d]);
+      const cand=whole?[c.d+60,c.d-60,c.d+120,c.d-120,c.d+180,c.d+30]:[c.d+STEP(),c.d-STEP(),c.d+10,c.d-10,c.d+60,c.d+30,c.d+15];
+      for(const x of whole?cand:shuffle(cand))if(set.size<4&&x>0)set.add(x);
+      opts=shuffle([...set]).map(v=>({v,h:dur(v)}));
+      html=`<div class="two"><div>${clock(c.a)}はじめ<br>${jp(c.a)}</div><div>${clock(c.b)}おわり<br>${jp(c.b)}</div></div><p class="q">${whole?"何時間？":"何分間？"}</p>`}
+  }else{ // set
+    let cur=(t+rnd(2,10)*60)%720;
+    app.innerHTML=`<p>${n+1} / 10 もん　せいかい ${score}</p><p class="q">針を <b>${jp(t)}</b> に合わせよう</p><div id="box"></div>${stepper()}<p><button id="go" style="width:100%">こたえる</button></p><div id="msg" aria-live="polite"></div><div id="next"></div><p><button onclick="menu()">やめる</button></p>`;
+    const box=document.getElementById("box"),draw=()=>box.innerHTML=clock(cur,{drag:true});
+    const set=v=>{if(!answered){cur=v;draw()}};
+    draw();draggable(box,()=>cur,set);
+    bindStepper(()=>cur,set);
+    document.getElementById("go").onclick=e=>{e.target.disabled=true;finish(cur===t%720,`こたえは下の時計だよ`);if(cur!==t%720){cur=t%720;draw()}};
+    return;
+  }
+  const head=mode==="attack"?`<p>${n+1} / 10 もん　<span id="timer"></span></p>`:`<p>${n+1} / 10 もん　せいかい ${score}</p>`;
+  app.innerHTML=`${head}${html}<div class="two">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.h}</button>`).join("")}</div><div id="msg" aria-live="polite"></div><div id="next"></div><p><button onclick="menu()">やめる</button></p>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(answered)return;
+    const ok=opts[b.dataset.i].v===ans;
+    if(mode==="attack"){
+      if(!ok){penalty+=5;b.classList.add("ng");b.disabled=true;document.getElementById("msg").textContent="❌ +5びょう　もう一度！";return}
+      answered=true;n++;n<10?ask():result();return;
     }
+    app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(opts[x.dataset.i].v===ans)x.classList.add("ok")});
+    if(!ok)b.classList.add("ng");
+    finish(ok,"赤いのが正解だよ");
+  });
+  scrollTo(0,0);
+}
+setInterval(()=>{const e=document.getElementById("timer");if(e)e.textContent=`⏱️ ${((Date.now()-began)/1000+penalty).toFixed(1)}びょう`},100);
+function finish(ok,note){
+  answered=true;if(ok)score++;
+  document.getElementById("msg").textContent=ok?"⭕ せいかい！":"❌ ざんねん！ "+note;
+  const b=document.createElement("button");b.textContent=n<9?"つぎの問題 ▶":"けっかを見る";
+  b.onclick=()=>{n++;n<10?ask():result()};document.getElementById("next").append(b);
+}
+function result(){
+  let body;
+  if(mode==="attack"){
+    const sec=+((Date.now()-began)/1000+penalty).toFixed(1),key="tokei-best-"+level;
+    let best=null;try{best=+localStorage.getItem(key)||null}catch(e){}
+    const isNew=!best||sec<best;if(isNew)try{localStorage.setItem(key,sec)}catch(e){}
+    body=`<p class="big">${sec}びょう</p><p class="q">${isNew?"🎉 新記録！":"ベスト記録： "+best+"びょう"}</p>`;
+  }else body=`<p class="big">10もん中 ${score}もん</p><p class="q">${score===10?"🎉 ぜんもん正解！":score>=7?"😊 よくできました！":"💪 もう一度やってみよう！"}</p>`;
+  app.innerHTML=`<h1>けっか</h1>${body}<div class="two"><button onclick="start('${mode}')">もう一度</button><button onclick="menu()">メニューへ</button></div>`;
+}
+const stepper=()=>`<div class="three">${[["−1時間",-60],["−5分",-5],["−1分",-1],["+1時間",60],["+5分",5],["+1分",1]].map(([l,d])=>`<button class="st" data-d="${d}">${l}</button>`).join("")}</div>`;
+function bindStepper(get,set){app.querySelectorAll(".st").forEach(b=>b.onclick=()=>set((get()+ +b.dataset.d+720)%720))}
 
-    function updateClock() {
-      totalMinutes = (totalMinutes % 720 + 720) % 720;
+/* ---------- 一日の生活 ---------- */
+// [24時間の分, 絵, 文]
+const LIFE=[[390,"🌅","朝、おきる"],[420,"🍚","朝ごはんを食べる"],[465,"🎒","学校へ行く"],[540,"📖","1時間目のべんきょう"],[720,"🕛","お昼の12時（正午）"],[750,"🍛","きゅう食を食べる"],[930,"🏠","学校から帰る"],[960,"⚽","外であそぶ"],[1110,"🍽️","夕ごはんを食べる"],[1170,"🛁","おふろに入る"],[1260,"🛌","夜、ねる"]];
+const ampm=m=>m===720?"正午（ひるの12時）":(m<720?"午前":"午後")+(Math.floor(m/60)%12)+"時"+(m%60?m%60+"分":"");
+function life(){
+  app.innerHTML=`<h1>🌞 一日の生活</h1><p>つまみを動かして、一日を見てみよう</p><div id="day"></div><input type="range" id="r" min="0" max="${LIFE.length-1}" value="0" aria-label="一日の時間">
+  <div class="two"><button onclick="lifeQuiz(0,0)">クイズにちょうせん</button><button onclick="menu()">メニューへ</button></div>`;
+  const r=document.getElementById("r"),draw=()=>{const [m,e,s]=LIFE[r.value];document.getElementById("day").innerHTML=`<div class="scene">${e}</div><p class="q">${s}<br>${ampm(m)}</p>${clock(m%720)}`};
+  r.oninput=draw;draw();
+}
+let lifeList;
+function lifeQuiz(i,sc){
+  if(i===0)lifeList=shuffle(LIFE.filter(x=>x[0]!==720)).slice(0,5);
+  if(i===5){app.innerHTML=`<h1>けっか</h1><p class="big">5もん中 ${sc}もん</p><div class="two"><button onclick="lifeQuiz(0,0)">もう一度</button><button onclick="menu()">メニューへ</button></div>`;return}
+  const [m,e,s]=lifeList[i],flip=(m+720)%1440;
+  const opts=shuffle([m,flip,(m+60)%1440,(flip+60)%1440]);
+  app.innerHTML=`<p>${i+1} / 5 もん</p><div class="scene">${e}</div><p class="q">${s}</p>${clock(m%720)}<p class="q">何時かな？ 午前と午後に気をつけよう</p>
+  <div class="two">${opts.map(v=>`<button class="opt" data-v="${v}">${ampm(v)}</button>`).join("")}</div><div id="msg" aria-live="polite"></div><div id="next"></div><p><button onclick="menu()">やめる</button></p>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const ok=+b.dataset.v===m;
+    app.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.v===m)x.classList.add("ok")});
+    if(!ok)b.classList.add("ng");
+    document.getElementById("msg").textContent=ok?"⭕ せいかい！":"❌ ざんねん！";
+    const nx=document.createElement("button");nx.textContent="つぎへ ▶";nx.onclick=()=>lifeQuiz(i+1,sc+(ok?1:0));document.getElementById("next").append(nx);
+  });
+  scrollTo(0,0);
+}
 
-      const minutes = totalMinutes % 60;
-      const hours = Math.floor(totalMinutes / 60) || 12;
+/* ---------- 先生モード ---------- */
+function teacher(){
+  document.body.className="teacher";
+  let t=540,show=false;
+  app.innerHTML=`<div id="box"></div><p class="big" id="ans"></p>${stepper()}
+  <div class="three"><button id="sh">こたえを見る</button><button id="rd">もんだいを出す</button><button id="mn">分の数字</button>
+  <button id="cl">針の色</button><button id="fs">全画面</button><button onclick="menu()">もどる</button></div>`;
+  const $=id=>document.getElementById(id);
+  const draw=()=>{$("box").innerHTML=clock(t,{drag:true});$("ans").textContent=show?`${jp(t)}（${dg(t)}）`:"？時？分"};
+  const set=v=>{t=v;draw()};
+  draggable($("box"),()=>t,set);bindStepper(()=>t,set);
+  $("sh").onclick=()=>{show=!show;$("sh").textContent=show?"こたえをかくす":"こたえを見る";draw()};
+  $("rd").onclick=()=>{show=false;$("sh").textContent="こたえを見る";set(rtime()%720)};
+  $("mn").onclick=()=>{minNums=!minNums;draw()};
+  $("cl").onclick=()=>{color=!color;draw()};
+  $("fs").onclick=()=>{const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.()};
+  draw();
+}
 
-      const minuteAngle = minutes * 6;
-      const hourAngle = (totalMinutes % 720) * 0.5;
-
-      minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
-      hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
-
-      if (showDigital) {
-        digitalText.textContent = `${hours}じ ${String(minutes).padStart(2, '0')}ふん`;
-      } else {
-        digitalText.textContent = `？？じ ？？ふん`;
-      }
-    }
-
-    function addMinutes(mins) {
-      stopRealTime();
-      totalMinutes += mins;
-      updateClock();
-    }
-
-    function setRealTime() {
-      stopRealTime();
-      isRealTimeMode = true;
-      syncWithCurrentTime();
-      realTimeInterval = setInterval(syncWithCurrentTime, 1000);
-    }
-
-    function syncWithCurrentTime() {
-      const now = new Date();
-      const h = now.getHours() % 12;
-      const m = now.getMinutes();
-      totalMinutes = h * 60 + m;
-      updateClock();
-    }
-
-    function stopRealTime() {
-      isRealTimeMode = false;
-      if (realTimeInterval) clearInterval(realTimeInterval);
-    }
-
-    function toggleDigital() {
-      showDigital = !showDigital;
-      const btn = document.querySelector('.btn-toggle');
-      btn.textContent = showDigital ? 'こたえを かくす' : 'こたえを みせる';
-      updateClock();
-    }
-
-    let isDragging = false;
-
-    function handlePointer(e) {
-      if (!isDragging) return;
-      e.preventDefault();
-      stopRealTime();
-
-      const rect = clockContainer.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-      let angle = Math.atan2(clientY - centerY, clientX - centerX) * (180 / Math.PI) + 90;
-      if (angle < 0) angle += 360;
-
-      const targetMinute = Math.round(angle / 6) % 60;
-      const currentMinute = totalMinutes % 60;
-
-      let diff = targetMinute - currentMinute;
-      if (diff > 30) diff -= 60;
-      if (diff < -30) diff += 60;
-
-      totalMinutes += diff;
-      updateClock();
-    }
-
-    clockContainer.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      clockContainer.setPointerCapture(e.pointerId);
-      handlePointer(e);
-    });
-
-    clockContainer.addEventListener('pointermove', handlePointer);
-    
-    clockContainer.addEventListener('pointerup', (e) => {
-      isDragging = false;
-      clockContainer.releasePointerCapture(e.pointerId);
-    });
-
-    window.onload = () => {
-      createDial();
-      updateClock();
-    };
-  </script>
+/* ---------- プリント ---------- */
+const TYPES={read:"今何時？",after:"何分後（何時間後）は何時？",span:"何分間？"};
+let chosen=["read","after","span"],withAns=true;
+function printMenu(){
+  app.innerHTML=`<div class="noprint"><h1>🖨️ プリントを作る</h1><p>1しゅるいにつき A4で1まい（8もん）</p>
+  <p>${Object.entries(TYPES).map(([k,v])=>`<label><input type="checkbox" class="ty" value="${k}" ${chosen.includes(k)?"checked":""}> ${v}</label><br>`).join("")}</p>
+  <p><label><input type="checkbox" id="wa" ${withAns?"checked":""}> こたえのページもつける</label></p>
+  <p>むずかしさ： ${["何時・何時半","5分ごと","1分ごと"][level]}（メニューで変えられます）</p>
+  <div class="three"><button onclick="make()">作り直す</button><button id="pr" onclick="print()">印刷する</button><button onclick="menu()">もどる</button></div></div><div id="pages"></div>`;
+  app.querySelectorAll(".ty,#wa").forEach(c=>c.onchange=()=>{chosen=[...app.querySelectorAll(".ty:checked")].map(x=>x.value);withAns=document.getElementById("wa").checked;make()});
+  make();scrollTo(0,0);
+}
+function problems(type){
+  const list=[],seen=new Set();
+  for(let tries=0;list.length<8&&tries<500;tries++){
+    let q;
+    if(type==="read")q={a:rtime()};
+    else{q=calcQ();if(q.type!==type)continue}
+    const k=q.a+"-"+(q.d||0);if(!seen.has(k)){seen.add(k);list.push(q)}
+  }
+  return list;
+}
+function page(type,list,key){
+  const blank=(v,w="　　")=>key?`<span class="ans">${v}</span>`:`（${w}）`;
+  const time=t=>`${blank(hour(t))}時 ${blank(t%60)}分`;
+  const o={min:false,color:true};
+  return `<section class="page"><h3>とけいプリント「${TYPES[type]}」${key?"　こたえ":""}</h3><div class="name">　年　組　名前（　　　　　　　　　）</div><div class="grid">${list.map((q,i)=>{
+    let h;
+    if(type==="read")h=`${clock(q.a,o)}<br><br>${time(q.a)}`;
+    else if(type==="after")h=`${clock(q.a,o)}<br>${dur(q.d)}後は何時？<br>${time(q.b)}`;
+    else h=`${clock(q.a,o)} → ${clock(q.b,o)}<br><br>何分間？<br>${blank(q.d)}分間`;
+    return `<div class="item ${type}"><span class="no">(${i+1})</span>${h}</div>`}).join("")}</div></section>`;
+}
+function make(){
+  const sets=chosen.map(t=>[t,problems(t)]);
+  document.getElementById("pages").innerHTML=sets.map(([t,l])=>page(t,l,false)).join("")+(withAns?sets.map(([t,l])=>page(t,l,true)).join(""):"");
+  document.getElementById("pr").disabled=!sets.length;
+}
+menu();
+</script>
 </body>
 </html>
