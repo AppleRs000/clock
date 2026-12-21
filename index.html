@@ -46,6 +46,14 @@ body.teacher .clock{max-width:min(100%,62vh)}
  .page{width:190mm;height:272mm;border:0;margin:0;padding:0;overflow:hidden;break-after:page}
  .page:last-child{break-after:auto}
 }
+
+#pdfov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#pdfov .box{background:#fff;border-radius:16px;padding:20px 16px;max-width:360px;width:100%;text-align:center}
+#pdfov .box p{margin:6px 0 14px;font-weight:bold;line-height:1.6}
+#pdfov .box button{width:100%;margin:5px 0}
+#pdfwork{position:absolute;left:0;top:0;z-index:-1;background:#fff;width:718px}
+#pdfwork .page{width:718px;height:1028px;border:0;margin:0;padding:0;overflow:hidden;background:#fff}
+@media print{#pdfov,#pdfwork{display:none!important}}
 </style>
 </head>
 <body>
@@ -244,7 +252,7 @@ function printMenu(){
   <p>${Object.entries(TYPES).map(([k,v])=>`<label><input type="checkbox" class="ty" value="${k}" ${chosen.includes(k)?"checked":""}> ${v}</label><br>`).join("")}</p>
   <p><label><input type="checkbox" id="wa" ${withAns?"checked":""}> こたえのページもつける</label></p>
   <p>むずかしさ： ${["何時・何時半","5分ごと","1分ごと"][level]}（メニューで変えられます）</p>
-  <div class="three"><button onclick="make()">作り直す</button><button id="pr" onclick="print()">印刷する</button><button onclick="menu()">もどる</button></div></div><div id="pages"></div>`;
+  <div class="three"><button onclick="make()">作り直す</button><button id="pr" onclick="printNow()">印刷する</button><button onclick="menu()">もどる</button></div></div><div id="pages"></div>`;
   app.querySelectorAll(".ty,#wa").forEach(c=>c.onchange=()=>{chosen=[...app.querySelectorAll(".ty:checked")].map(x=>x.value);withAns=document.getElementById("wa").checked;make()});
   make();scrollTo(0,0);
 }
@@ -273,6 +281,52 @@ function make(){
   const sets=chosen.map(t=>[t,problems(t)]);
   document.getElementById("pages").innerHTML=sets.map(([t,l])=>page(t,l,false)).join("")+(withAns?sets.map(([t,l])=>page(t,l,true)).join(""):"");
   document.getElementById("pr").disabled=!sets.length;
+}
+/* ---------- ホーム画面のアプリで印刷（PDFを作って共有画面の「プリント」へ） ---------- */
+const isHomeApp=()=>navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||/[?&]pdf=1/.test(location.search);
+function printNow(){ if(isHomeApp())makePdf(); else window.print(); }
+const loadJs=src=>new Promise((ok,ng)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ng(new Error("load "+src));document.head.appendChild(s)});
+let pdfFile=null;
+function pdfOverlay(html){
+  let o=document.getElementById("pdfov");
+  if(!o){o=document.createElement("div");o.id="pdfov";document.body.appendChild(o)}
+  o.innerHTML=`<div class="box">${html}</div>`;o.style.display="flex";return o;
+}
+const pdfClose=()=>{const o=document.getElementById("pdfov");if(o)o.style.display="none"};
+async function makePdf(){
+  pdfOverlay("<p>プリントを作っています…<br>少し待ってね</p>");
+  const work=document.createElement("div");work.id="pdfwork";
+  try{
+    if(!window.html2canvas)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    if(!window.jspdf)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    const pages=[...document.querySelectorAll("#pages .page")];
+    if(!pages.length)throw new Error("no pages");
+    scrollTo(0,0);
+    pages.forEach(p=>work.appendChild(p.cloneNode(true)));
+    document.body.appendChild(work);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+    const els=[...work.querySelectorAll(".page")];
+    for(let i=0;i<els.length;i++){
+      const cv=await html2canvas(els[i],{scale:2,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0,windowWidth:900});
+      if(i)pdf.addPage();
+      pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",10,10,190,272);
+    }
+    work.remove();
+    pdfFile=new File([pdf.output("blob")],"tokei-print.pdf",{type:"application/pdf"});
+    pdfOverlay(`<p>プリントができました！<br>つぎの画面で「プリント」をえらんでね</p><button class="on" onclick="pdfOpen()">プリント画面を開く</button><button onclick="pdfClose()">とじる</button>`);
+  }catch(e){
+    work.remove();
+    pdfOverlay(`<p>プリントを作れませんでした。<br>ネットにつながっているか、たしかめてね。<br>（Safariで開くと、そのまま印刷できます）</p><button onclick="pdfClose()">とじる</button>`);
+  }
+}
+async function pdfOpen(){
+  if(!pdfFile)return;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[pdfFile]})){await navigator.share({files:[pdfFile]});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  const url=URL.createObjectURL(pdfFile);
+  if(!window.open(url,"_blank"))location.href=url;
 }
 menu();
 </script>
